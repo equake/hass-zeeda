@@ -612,6 +612,40 @@ class ZeedaCoordinator:
         charger.max_current = _to_int(setting.get("maxChargeCurrent")) or charger.max_current
         charger.reconcile(settings=True)
 
+    async def async_get_charge_history(self, month: str) -> dict[str, Any]:
+        """Read a month's charging sessions; logs in again once if needed."""
+        try:
+            return await self._fetch_charge_history(month)
+        except ZeedaAuthError:
+            await self._attempt_login()
+            return await self._fetch_charge_history(month)
+
+    async def _fetch_charge_history(self, month: str) -> dict[str, Any]:
+        if self._session is None:
+            raise ZeedaConnectionError("not logged in")
+        user_id = self._session.user_id
+        totals = await self._api.get_monthly_data(user_id, month)
+        orders = await self._api.get_charge_orders(user_id, month)
+        return {
+            "month": month,
+            "total_energy_kwh": _to_float(totals.get("chargeAmount")),
+            "total_duration_h": _to_float(totals.get("chargeDuration")),
+            "count": _to_int(totals.get("chargeCount")),
+            # Only the fields needed for a log: the raw order also carries
+            # personal data of the account holder.
+            "sessions": [
+                {
+                    "id": order.get("chargePointOrderNo"),
+                    "charger": (order.get("chargePoint") or {}).get("chargePointCode"),
+                    "start": order.get("showBeginTimeStamp"),
+                    "end": order.get("showEndTimeStamp"),
+                    "duration_s": _to_int(order.get("chargeDuration")),
+                    "energy_kwh": _to_float(order.get("chargingEnergyValue")),
+                }
+                for order in orders
+            ],
+        }
+
     # -- listeners ------------------------------------------------------------
     @callback
     def async_add_listener(

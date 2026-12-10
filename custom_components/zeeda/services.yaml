@@ -1,0 +1,12 @@
+get_charge_history:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: zeeda
+    month:
+      required: true
+      example: "2026-11"
+      selector:
+        text:
