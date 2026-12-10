@@ -53,6 +53,20 @@ The token is also returned in the response `Authorization` header.
 | `charge-service/charge/getChargeStatusInfo` | `{deviceCode,connectorId}` | **live status + meter** |
 | `charge-service/app/chargePointSetting` | code (string) | `chargeMode`, `maxChargeCurrent`, reservation |
 | `charge-service/app/currentList` | code (string) | selectable amps, e.g. `["8","16","32"]` |
+| `charge-service/app/getMonthlyData` | `{uid,checkTime:"YYYY-MM-01"}` | month totals: `chargeAmount` (kWh), `chargeCount`, `chargeDuration` (h) |
+| `charge-service/charge_order/listPagedChargeOrderByUserId` | `{uid,checkTime:"YYYY-MM-01"}` + top-level `page` | a month's charging sessions (array) |
+
+### Charging history
+
+Read from app 1.4.1 (`ChargeLogFragment`). The session list is paged: the
+envelope carries a `page` object next to `data`,
+`{"accessType":"android","data":{"uid":<userId>,"checkTime":"2026-11-01"},"page":{"pageIndex":0,"pageSize":10,"total":0}}`;
+`pageIndex` starts at 0 and a page shorter than `pageSize` is the last one.
+Each session (`ChargeLogBeanItem`) has `chargePointOrderNo`, `transactionId`,
+`beginTimeStamp`/`endTimeStamp` (epoch ms) and `showBeginTimeStamp`/`showEndTimeStamp`
+(local time strings), `chargeDuration` (s), `chargingEnergyValue` (kWh),
+`beginEnergyValue`/`endEnergyValue`, `chargePoint.chargePointCode`, `isOwner`,
+and `user` (the account holder's profile, not exposed by the integration).
 
 `getChargeStatusInfo.data.currentMeterValue`: `chargingPower` (kW),
 `chargingEnergyValue` (session kWh), `energyValue` (lifetime meter),

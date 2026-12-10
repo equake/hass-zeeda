@@ -130,7 +130,25 @@
       "max_current": { "name": "Corrente de carga" }
     }
   },
+  "services": {
+    "get_charge_history": {
+      "name": "Obter histórico de recargas",
+      "description": "Lê as recargas de um mês na nuvem da Zeeda.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Conta",
+          "description": "Conta Zeeda a consultar."
+        },
+        "month": {
+          "name": "Mês",
+          "description": "Mês no formato AAAA-MM."
+        }
+      }
+    }
+  },
   "exceptions": {
+    "history_failed": { "message": "Não foi possível ler o histórico de recargas: {error}" },
+    "entry_not_loaded": { "message": "A conta Zeeda não está carregada." },
     "cloud_unreachable": { "message": "Não foi possível acessar a nuvem Zeeda: {error}. O Home Assistant vai tentar de novo automaticamente." },
     "command_failed": { "message": "Não foi possível enviar o comando ao carregador: {error}" },
     "command_rejected": { "message": "O carregador recusou o comando: {error}" },

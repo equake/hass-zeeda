@@ -43,6 +43,18 @@ retail model is the *Zeeda Energy G Series 3.5–7 kW EV Charger, Type 2, IP55*.
   the nearest accepted amperage.
 - **Charging mode** (select): *via app or card*, *plug and charge*, *scheduled*.
 - Diagnostics: firmware, Wi-Fi network.
+- **Charging history** action, `zeeda.get_charge_history` — returns a month's
+  sessions (start, end, duration, kWh) and totals, as shown in the app's history
+  screen. Read-only; use it with `response_variable` in a script or automation:
+
+  ```yaml
+  actions:
+    - action: zeeda.get_charge_history
+      data:
+        config_entry_id: <your Zeeda entry>
+        month: "2026-11"
+      response_variable: history
+  ```
 
 ### Errors and notifications
 

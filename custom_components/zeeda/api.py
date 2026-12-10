@@ -22,9 +22,13 @@ from .const import (
     AES_IV,
     AES_KEY,
     BOOTSTRAP_URL,
+    HISTORY_MAX_PAGES,
+    HISTORY_PAGE_SIZE,
+    PATH_CHARGE_ORDERS,
     PATH_CHARGING_DURATION,
     PATH_CURRENT_LIST,
     PATH_LOGIN,
+    PATH_MONTHLY_DATA,
     PATH_POINT_DETAIL,
     PATH_POINT_SETTING,
     PATH_SERVER_BY_TZ,
@@ -97,7 +101,14 @@ class ZeedaApi:
         self.base_url: str | None = None
         self.token: str | None = None
 
-    async def _post(self, path: str, data: Any, *, base: str | None = None) -> Any:
+    async def _post(
+        self,
+        path: str,
+        data: Any,
+        *,
+        base: str | None = None,
+        page: dict[str, int] | None = None,
+    ) -> Any:
         base_url = base or self.base_url
         if base_url is None:
             raise ZeedaError("No base URL resolved; call resolve_server()/login() first")
@@ -111,6 +122,8 @@ class ZeedaApi:
         if self.token:
             headers["Authorization"] = self.token
         body = {"accessType": "android", "data": data}
+        if page is not None:
+            body["page"] = page
         try:
             async with self._http.post(
                 url, json=body, headers=headers, timeout=_TIMEOUT
@@ -216,3 +229,31 @@ class ZeedaApi:
 
     async def get_charging_duration(self, code: str) -> str | None:
         return await self._post(PATH_CHARGING_DURATION, code)
+
+    async def get_monthly_data(self, user_id: int, month: str) -> dict[str, Any]:
+        """Totals for a month ("YYYY-MM"): chargeAmount, chargeCount, chargeDuration."""
+        data = await self._post(
+            PATH_MONTHLY_DATA, {"uid": user_id, "checkTime": f"{month}-01"}
+        )
+        return data or {}
+
+    async def get_charge_orders(
+        self, user_id: int, month: str
+    ) -> list[dict[str, Any]]:
+        """All charging sessions of a month ("YYYY-MM"), following the pages."""
+        orders: dict[str, dict[str, Any]] = {}
+        for index in range(HISTORY_MAX_PAGES):
+            items = await self._post(
+                PATH_CHARGE_ORDERS,
+                {"uid": user_id, "checkTime": f"{month}-01"},
+                page={"pageIndex": index, "pageSize": HISTORY_PAGE_SIZE, "total": 0},
+            )
+            items = items or []
+            for item in items:
+                key = item.get("chargePointOrderNo") or (
+                    f"{item.get('transactionId')}-{item.get('beginTimeStamp')}"
+                )
+                orders.setdefault(str(key), item)
+            if len(items) < HISTORY_PAGE_SIZE:
+                break
+        return list(orders.values())

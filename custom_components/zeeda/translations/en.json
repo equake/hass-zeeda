@@ -98,7 +98,25 @@
       "max_current": { "name": "Charging current" }
     }
   },
+  "services": {
+    "get_charge_history": {
+      "name": "Get charging history",
+      "description": "Reads the charging sessions of a month from the Zeeda cloud.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Account",
+          "description": "Zeeda account to read."
+        },
+        "month": {
+          "name": "Month",
+          "description": "Month as YYYY-MM."
+        }
+      }
+    }
+  },
   "exceptions": {
+    "history_failed": { "message": "Could not read the charging history: {error}" },
+    "entry_not_loaded": { "message": "The Zeeda account is not loaded." },
     "cloud_unreachable": { "message": "Could not reach the Zeeda cloud: {error}. Home Assistant will retry automatically." },
     "command_failed": { "message": "Could not send the command to the charger: {error}" },
     "command_rejected": { "message": "The charger rejected the command: {error}" },

@@ -31,6 +31,12 @@ PATH_STATUS_INFO = "charge-service/charge/getChargeStatusInfo"
 PATH_POINT_SETTING = "charge-service/app/chargePointSetting"
 PATH_CURRENT_LIST = "charge-service/app/currentList"
 PATH_CHARGING_DURATION = "charge-service/app/getChargingDuration"
+PATH_CHARGE_ORDERS = "charge-service/charge_order/listPagedChargeOrderByUserId"
+PATH_MONTHLY_DATA = "charge-service/app/getMonthlyData"
+
+SERVICE_GET_CHARGE_HISTORY = "get_charge_history"
+HISTORY_PAGE_SIZE = 10  # same page size as the app
+HISTORY_MAX_PAGES = 50
 
 # WebSocket user channel. Host is swapped to the resolved server's host; path is
 # fixed. deviceCode (== chargePointCode) is appended.
